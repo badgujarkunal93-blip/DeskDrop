@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DropDock — Recent files at your fingertips for Windows</title>
+<meta name="description" content="Open a floating dock of recent screenshots, images, PDFs and spreadsheets with one shortcut. Free and open source for Windows 10 and 11 x64.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="launch.css">
+<body>
+<main>
+<section class="hero">
+<header>
+<a class="brand" href="./"><img src="icon.png" alt="">DropDock</a>
+<nav><a href="#features">Features</a><a href="#faq">FAQ</a>
+<a class="git" href="https://github.com/badgujarkunal93-blip/DeskDrop"><svg viewBox="0 0 24 24" width="19" fill="currentColor"><path d="M12 0a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.09-.73.09-.73 1.21.09 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.31 3.49 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18a4.64 4.64 0 0 1 1.23 3.22c0 4.61-2.81 5.62-5.49 5.92.43.37.82 1.1.82 2.22v3.26c0 .32.22.7.83.58A12 12 0 0 0 12 0"/></svg>GitHub ↗</a></nav>
+</header>
+<div class="intro">
+<a class="release" href="https://github.com/badgujarkunal93-blip/DeskDrop/releases/tag/v0.5.1"><i></i>v0.5.1 is out <span>›</span></a>
+<h1>Recent files,<br><em>one shortcut away.</em></h1>
+<p>DropDock puts your latest files in a floating Windows dock.<br> Drag them straight into the app you’re using.</p>
+<div class="actions">
+<a class="primary" href="https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.1/DropDock-0.5.1-x64.msi"><b></b>Download for Windows</a>
+<a class="zip" href="https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.1/DropDock-0.5.1-x64.zip"><svg width="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Portable ZIP</a>
+</div>
+<small>Windows 10 & 11 · x64 <span>•</span> Free & open source</small>
+</div>
+<div class="demo">
+<div class="dock" id="dock" aria-label="DropDock preview">
+<button data-info="DropDock watches Screenshots and Downloads. Click a card in the app to open the original file."><img class="thumb" src="ridge.png" alt="">Screenshot.png<small>Just now</small></button>
+<button data-info="Drag a recent PDF straight into an email or chat that accepts file drops."><strong>PDF</strong>Brief.pdf<small>2 min ago</small></button>
+<button data-info="Right-click a file to preview it, copy it, pin it or open its folder."><i class="thumb sun"></i>Sunset.jpg<small>5 min ago</small></button>
+<button data-info="Excel workbooks appear alongside images and PDFs. Identical copies share a card."><strong class="excel">X</strong>Budget.xlsx<small>12 min ago</small></button>
+<button data-info="Pin frequently used images so they stay in your dock. Pins point to the original files."><i class="thumb wave"></i>Bloom.png<small>18 min ago</small></button>
+<button class="trash" data-info="In DropDock, dragging a card here sends the original file to the Windows Recycle Bin immediately. Click Trash to open the bin."><img src="trash.svg" alt="">Trash</button>
+<div class="tools"><button aria-label="Settings" data-info="In Settings, choose Show or hide to change the default shortcut. You can also turn on clipboard image capture here."><img src="settings.svg" alt=""></button><button aria-label="Recent files" data-info="DropDock checks Windows Recent Items for supported files and keeps up to 250 unpinned paths."><img src="clock.svg" alt=""></button></div>
+</div>
+<button class="toggle" aria-controls="dock" aria-expanded="true">Try it <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd></button>
+</div>
+</section>
+<section id="features" class="content">
+<h2>From screenshot <em>to send.</em></h2>
+<div class="steps">
+<article><label>01</label><h3>Capture a file</h3>Save a screenshot or download a PDF. DropDock watches both folders and groups identical copies together.</article>
+<article><label>02</label><h3>Bring up the dock</h3>Press Ctrl + Shift + Space inside your chat or email app. Thumbnails and timestamps help you spot the right file.</article>
+<article><label>03</label><h3>Drag and drop</h3>Drag the file into your message. The original stays where you saved it. Click outside to hide the dock.</article>
+</div>
+</section>
+<section id="faq" class="content">
+<h2>Questions <em>& answers.</em></h2>
+<details><summary>How do I install DropDock?</summary>Use Windows 10 or 11 x64 with an OpenGL driver. Run the <a href="https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.1/DropDock-0.5.1-x64.msi">MSI installer</a>, or extract the <a href="https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.1/DropDock-0.5.1-x64.zip">portable ZIP</a> and run dropdock.exe. Launch DropDock and press Ctrl + Shift + Space.</details>
+<details><summary>Why might Windows show a warning?</summary>The v0.5.1 builds are unsigned. Compare your download’s SHA-256 hash with the <a href="https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.1/DropDock-0.5.1-x64.sha256">published checksums</a> before running it.</details>
+<details><summary>Which files appear in the dock?</summary>Screenshots, images, PDFs and Excel workbooks from Screenshots, Downloads and Windows Recent Items. You can also drag supported files onto the dock.</details>
+<details><summary>Do my files leave my PC?</summary>DropDock stores its index locally and has no account, telemetry or upload service. Clipboard image capture is off by default. Windows cloud folders may sync independently. <a href="https://github.com/badgujarkunal93-blip/DeskDrop/blob/main/docs/privacy.md">Read the privacy notes</a>.</details>
+<details><summary>Can I change the shortcut?</summary>Open Settings → Show or hide and record a new shortcut. Reset restores Ctrl + Shift + Space.</details>
+</section>
+</main>
+<footer class="content"><a class="brand" href="#"><img src="icon.png" alt="">DropDock</a><a href="https://github.com/badgujarkunal93-blip/DeskDrop/releases">Releases</a><a href="https://github.com/badgujarkunal93-blip/DeskDrop/blob/main/LICENSE">MIT License</a></footer>
+<dialog><form method="dialog"><button aria-label="Close">×</button></form><label>Dock preview</label><h3></h3><p></p></dialog>
+<script>
+const dock=document.querySelector('#dock'), toggle=document.querySelector('.toggle'), modal=document.querySelector('dialog')
+toggle.onclick=()=>{
+ const hidden=dock.classList.toggle('hidden')
+ dock.inert=hidden
+ toggle.setAttribute('aria-expanded',!hidden)
+}
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey && e.shiftKey && e.code==='Space' && !e.repeat && !modal.open){
+ e.preventDefault()
+ toggle.click()
+ toggle.scrollIntoView({block:'nearest'})
+ }
+})
+dock.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+ modal.querySelector('h3').textContent=btn.getAttribute("aria-label")||Array.from(btn.childNodes).find(n=>n.nodeType===3).textContent
+ modal.querySelector('p').textContent=btn.dataset.info
+ modal.showModal()
+})
+modal.onclick=e=>{if(e.target===modal)modal.close()}
+</script>
+</body></html>
+
