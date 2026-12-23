@@ -1,0 +1,57 @@
+name: Stage verified Windows release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Windows push run on main
+        required: true
+        type: string
+      draft_id:
+        description: Numeric ID of the matching draft release
+        required: true
+        type: string
+      version:
+        description: Version without the v prefix
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+      DRAFT_ID: ${{ inputs.draft_id }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Require a successful build of the tagged commit
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$DRAFT_ID" =~ ^[0-9]+$ && "$RUN_ID" =~ ^[0-9]+$ ]]
+          sha=$(gh api "repos/$GH_REPO/commits/v$VERSION" --jq .sha)
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" | jq -e --arg sha "$sha" '
+            .head_sha == $sha and .conclusion == "success" and
+            .head_branch == "main" and .event == "push" and
+            .path == ".github/workflows/windows.yml"'
+          gh api "repos/$GH_REPO/releases/$DRAFT_ID" | jq -e --arg tag "v$VERSION" '
+            .draft and .tag_name == $tag and (.assets | length == 0)'
+      - name: Check the exact package set and attach it to the draft
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" --name DropDock-windows --dir dist
+          cd dist
+          base="DropDock-$VERSION-x64"
+          test "$(find . -type f | wc -l)" -eq 3
+          for ext in msi zip; do
+            test -f "$base.$ext" && test ! -L "$base.$ext"
+            sha256sum "$base.$ext"
+          done > ../computed
+          test -f "$base.sha256" && test ! -L "$base.sha256"
+          diff -i ../computed <(tr -d '\r' < "$base.sha256")
+          gh release upload "v$VERSION" "$base.msi" "$base.zip" "$base.sha256"
+          gh api "repos/$GH_REPO/releases/$DRAFT_ID" | jq -e '.draft and (.assets | length == 3)'
