@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
+  <Product Id="*" Name="DropDock" Language="1033" Version="$(var.Version)" Manufacturer="DropDock contributors" UpgradeCode="C19B673F-38AE-47C5-A9BB-655473933B6E">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" />
+    <MajorUpgrade DowngradeErrorMessage="A newer DropDock is installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="DropDock.ico" SourceFile="packaging\DropDock.ico" />
+    <Property Id="ARPPRODUCTICON" Value="DropDock.ico" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch DropDock" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#DockExe]" />
+    <CustomAction Id="LaunchDock" BinaryKey="WixCA" DllEntry="WixShellExec" Impersonate="yes" Return="check" />
+    <UI>
+      <UIRef Id="WixUI_Minimal" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchDock" Order="1">WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed</Publish>
+    </UI>
+    <UIRef Id="WixUI_ErrorProgressText" />
+    <WixVariable Id="WixUILicenseRtf" Value="target\License.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="packaging\banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="packaging\dialog.bmp" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        
+          <Directory Id="INSTALLDIR" Name="DropDockApp">
+            <Component Id="Application" Guid="D99B93FA-E70C-459C-B1B5-B7880D66D71D">
+              <File Id="DockExe" Source="target\release\dropdock.exe" />
+              <File Id="License" Source="LICENSE" />
+              <File Id="Notices" Source="target\THIRD-PARTY.txt" />
+              <Shortcut Id="Start" Directory="ProgramMenuFolder" Name="DropDock" Icon="DropDock.ico" IconIndex="0" Target="[#DockExe]" WorkingDirectory="INSTALLDIR"/>
+              <RegistryValue Root="HKCU" Key="Software\DropDock" Name="Installed" Type="integer" Value="1" KeyPath="yes"/>
+              <RemoveFolder Id="CleanDir" On="uninstall"/>
+            </Component>
+          </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder"/>
+    </Directory>
+    <Feature Id="Main" Title="DropDock" Level="1"><ComponentRef Id="Application"/></Feature>
+  </Product>
+</Wix>

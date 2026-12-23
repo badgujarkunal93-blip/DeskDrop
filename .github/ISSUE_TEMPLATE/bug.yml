@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a reproducible issue in DropDock for Windows
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Please hide personal paths, filenames and clipboard content. Use disposable files to reproduce Trash issues.
+  - type: input
+    id: version
+    attributes:
+      label: DropDock version and installation type
+      placeholder: 0.5.1 MSI or portable ZIP
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and display scaling
+      placeholder: Windows 11, 125%, one display
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce the issue?
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true

@@ -1,0 +1,188 @@
+import { AboutSlint } from "std-widgets.slint";
+export struct Card {name:string, suffix:string, age:string, detail:string, thumb:image, pinned:bool, photo:bool}
+component FileArt inherits Rectangle {
+ in property <Card> data;
+ in property <bool> full;
+ if data.photo || data.suffix=="":Image{width:100%;height:100%;source:root.data.thumb;image-fit:root.full ? contain : cover;}
+ if !data.photo && data.suffix!="":Rectangle{
+ height:88%;width:self.height * 0.79;border-radius:5px;background:@linear-gradient(130deg,#ffffff,#cfd4d6);
+ Rectangle{height:39%;y:parent.height * 0.4;width:112%;border-radius:3px;
+ background:root.data.suffix=="PDF" ? #d73c56 : #138359;
+ Text{text:root.data.suffix;color:white;font-size:parent.height * 0.52;font-weight:800;horizontal-alignment:center;vertical-alignment:center;}}
+ }
+}
+component Button inherits Rectangle {
+ in property <image> icon;
+ in property <string> label;
+ in property <bool> active;
+ callback hit();
+ height:34px; width:36px;
+ border-radius:14px;
+ background:active ? @linear-gradient(160deg,#ffffff36,#ffffff17) : touch.has-hover ? #ffffff20 : transparent;
+ border-width:1px;border-color:active ? #ffffff60 : transparent;
+ animate background {duration:130ms;}
+ HorizontalLayout {y:8px;height:18px;alignment:center;spacing:8px;
+ Image {source:root.icon;width:18px;height:18px;}
+ if root.label!="":Text{text:root.label;color:#f5f6f6;font-size:14px;font-weight:550;}
+ }
+ touch:=TouchArea {mouse-cursor:pointer;clicked=>{root.hit();}}
+}
+component Glass inherits Rectangle {
+ border-radius:24px;
+ border-width:1.5px;border-color:@linear-gradient(153deg,#ffffffa6,#ffffff36 28%,#ffffff21 65%,#ffffff60);
+ drop-shadow-blur:14px;drop-shadow-color:#00000055;
+ Rectangle{x:1px;y:1px;width:parent.width - 2px;height:parent.height - 2px;border-radius:parent.border-radius - 1px;
+ background:@linear-gradient(160deg,#757b7e70,#161a1c72 28%,#0c101270 72%,#4046497a);}
+}
+export component Dock inherits Window{
+ title:"DropDock";icon:@image-url("icon.png");no-frame:true;always-on-top:true;background:transparent;
+ default-font-family:"Segoe UI";default-font-size:13px;
+ width:748px;height:386px;
+ in property <[Card]> cards;
+ in property <string> total:"…";
+ in-out property <string> status;
+ in property <bool> capture;
+ in property <string> shortcut:"Ctrl + Shift + Space";
+ in-out property <bool> recording;
+ in property <bool> more;
+ in property <int> page;
+ in-out property <int> selected:-1;
+ in-out property <int> panel:0;
+ callback action(int,int);
+ callback region();callback reload();in property <int> generation;
+ changed selected=>{root.region();}
+ changed panel=>{root.recording=false;root.region();}
+ function dismiss(){root.panel=0;root.selected=-1;}
+ in-out property <bool> trash-hover;
+ in-out property <int> dragging:-1;
+ in-out property <length> drag-x;
+ in-out property <length> drag-y;
+ in property <Card> departing;
+ in property <float> transit:1;
+ in property <float> origin:634;
+ property <bool> lid-up:trash-hover || transit<0.58;
+ changed generation=>{root.dragging=-1;root.trash-hover=false;}
+ base:=Glass{x:10px;y:252px;width:728px;height:122px;border-radius:30px;
+ TouchArea{clicked=>{root.dismiss();}}
+ if root.page>0:Button{x:0px;y:44px;width:23px;icon:@image-url("left.svg");hit=>{root.dismiss();root.action(7,-1);}}
+ if root.more:Button{x:569px;y:44px;width:24px;icon:@image-url("right.svg");hit=>{root.dismiss();root.action(7,1);}}
+ for item[i] in root.cards:Rectangle{
+ x:24px + i*92px;y:lit ? 9px : 14px;width:85px;height:94px;border-radius:15px;
+ property <bool> lit:root.selected==i || area.has-hover;
+ opacity:root.dragging==i ? 0.33 : 1;
+ animate opacity {duration:110ms;}
+ animate y {duration:130ms;easing:ease-out;}
+ border-width:1px;border-color:lit ? #ffffffad : #ffffff2b;
+ background:lit ? @linear-gradient(150deg,#ffffff44,#ffffff17 54%,#ffffff32) : @linear-gradient(155deg,#ffffff12,#00000029);
+ drop-shadow-blur:lit ? 10px : 0px;drop-shadow-color:#00000044;
+ animate border-color {duration:120ms;}
+ Rectangle{x:6px;y:6px;width:73px;height:48px;clip:true;border-radius:9px;
+ FileArt{width:100%;height:100%;data:item;}}
+ Text{x:4px;y:56px;height:17px;width:77px;text:item.name;overflow:elide;color:white;font-size:11px;horizontal-alignment:center;font-weight:600;}
+ Rectangle{y:74px;height:15px;width:61px;border-radius:8px;background:parent.lit ? #ffffff29 : #ffffff15;
+ Text{text:item.pinned ? "Pinned" : item.age;color:#ebeded;font-size:10px;horizontal-alignment:center;}}
+ area:=TouchArea{mouse-cursor:grab;
+ property <bool> dragged;
+ property <bool> external;
+ property <int> revision;
+ property <length> dx:parent.x + self.mouse-x;
+ property <length> dy:parent.y + self.mouse-y;
+ property <bool> over-bin:self.dx>=594px && self.dx<=673px && self.dy>=12px && self.dy<=110px;
+ pointer-event(e)=>{
+ if e.kind==PointerEventKind.down {
+ self.dragged=false;self.external=false;self.revision=root.generation;
+ if e.button==PointerEventButton.right {root.panel=0;root.selected=root.selected==i ? -1 : i;root.region();}
+ }
+ if e.kind==PointerEventKind.up || e.kind==PointerEventKind.cancel {
+ root.trash-hover=false;root.dragging=-1;
+ if e.kind==PointerEventKind.up && e.button==PointerEventButton.left && self.dragged && !self.external && self.over-bin && self.revision==root.generation {root.action(13,i);}
+ }
+ }
+ moved=>{
+ if self.pressed && (abs(self.mouse-x - self.pressed-x)>6px || abs(self.mouse-y - self.pressed-y)>6px){self.dragged=true;}
+ if self.pressed && self.dragged && !self.external && self.revision==root.generation{
+ root.drag-x=self.dx;root.drag-y=self.dy;root.dragging=i;
+ root.trash-hover=self.over-bin;
+ if self.dy<0px || self.dy>122px || self.dx<0px || self.dx>728px {self.external=true;root.dragging=-1;root.action(1,i);}
+ }}
+ clicked=>{if !self.dragged && self.revision==root.generation{root.dismiss();root.action(2,i);}}
+ }}
+ if root.cards.length==0:Text{x:24px;y:10px;width:545px;height:100px;text:"Recent PDFs, Excel workbooks and images will appear here";color:#dadede;horizontal-alignment:center;font-size:14px;}
+ Rectangle{x:594px;y:root.trash-hover ? 8px : root.transit>=0.58 && root.transit<0.77 ? 16px : 12px;animate y {duration:85ms;easing:ease-out;}width:79px;height:98px;border-radius:18px;border-width:1.5px;border-color:#ffffff60;
+ background:root.trash-hover ? #b54232cc : @linear-gradient(165deg,#ffffff30,#ffffff0d 48%,#ffffff1b);
+ drop-shadow-blur:12px;drop-shadow-color:#00000033;
+ animate background {duration:120ms;}
+ Image{source:@image-url("bin.svg");width:32px;height:32px;y:14px;}
+ Image{source:@image-url("lid.svg");width:32px;height:32px;
+ y:root.lid-up ? 5px : 14px;
+ transform-rotation:root.lid-up ? -18deg : 0deg;
+ animate transform-rotation,y {duration:120ms;easing:ease-out;}}
+ Text{y:51px;height:17px;text:root.trash-hover ? "Release" : root.transit<1 ? "Moved" : "Trash";horizontal-alignment:center;color:white;font-weight:600;}
+ Rectangle{y:73px;width:60px;height:16px;border-radius:8px;background:#00000033;
+ Text{text:root.total;color:white;font-size:10px;horizontal-alignment:center;}}
+ TouchArea{mouse-cursor:pointer;clicked=>{root.action(8,0);}}
+ }
+ Button{x:680px;y:23px;icon:@image-url("settings.svg");active:root.panel==2;hit=>{root.selected=-1;root.panel=root.panel>0 ? 0 : 2;root.region();}}
+ Button{x:680px;y:65px;icon:@image-url("down.svg");hit=>{root.dismiss();root.action(9,0);}}
+ Rectangle{y:117px;height:4px;width:62px;border-radius:3px;background:#ffffff66;drop-shadow-blur:8px;drop-shadow-color:#00000033;}
+ }
+ if root.dragging>=0 && root.dragging<root.cards.length:Rectangle{
+ x:10px + root.drag-x - self.width/2;y:252px + root.drag-y - self.height/2;
+ width:root.trash-hover ? 37px : 72px;height:self.width * 0.74;
+ animate width {duration:130ms;easing:ease-out;}
+ border-radius:10px;background:#292d30ec;border-color:#ffffffaa;border-width:1px;
+ drop-shadow-blur:12px;drop-shadow-color:#00000088;
+ Rectangle{width:parent.width - 6px;height:parent.height - 6px;border-radius:8px;clip:true;
+ FileArt{width:100%;height:100%;data:root.cards[root.dragging];}}
+ }
+ if root.transit<0.62:Rectangle{
+ property <float> t:min(1,root.transit/0.62);
+ width:50px * (1 - t) + 4px;height:self.width * 0.74;
+ x:10px + root.origin * 1px * (1 - t) + 634px*t - self.width/2;
+ y:276px + 20px*t - 24px*t*(1 - t) - self.height/2;
+ opacity:1 - t*t;border-radius:5px;background:#ffffffbb;clip:true;
+ FileArt{data:root.departing;width:100%;height:100%;}
+ }
+ if root.selected>=0 && root.selected<root.cards.length:Glass{
+ x:max(12px,min(414px,root.selected*92px - 84px));y:10px;width:322px;height:235px;border-radius:18px;
+ property <Card> file:root.cards[root.selected];
+ Rectangle{x:12px;y:12px;width:298px;height:118px;border-radius:10px;clip:true;background:#101214;
+ FileArt{width:100%;height:100%;full:true;data:root.cards[root.selected];}}
+ Text{x:18px;y:135px;height:21px;width:287px;text:parent.file.name;color:white;font-size:14px;font-weight:650;overflow:elide;}
+ Text{x:18px;y:158px;height:17px;text:parent.file.detail;color:#bdc4c6;}
+ HorizontalLayout{x:12px;y:187px;width:298px;height:34px;spacing:5px;
+ for img[i] in [@image-url("open.svg"),@image-url("copy.svg"),@image-url("folder.svg"),@image-url("pin.svg"),@image-url("trash.svg")]:Rectangle{background:#ffffff0c;border-radius:10px;
+ Button{icon:img;width:parent.width;active:i==3 && root.cards[root.selected].pinned;hit=>{root.action(i+2,root.selected);}}
+ }}
+ }
+ if root.panel>0:Glass{x:386px;y:12px;height:233px;width:350px;
+ Text{x:19px;y:14px;height:25px;text:root.panel==2 ? "Settings" : "About DropDock";font-size:17px;font-weight:650;color:white;}
+ Button{x:300px;y:9px;icon:@image-url("close.svg");hit=>{root.dismiss();}}
+ if root.panel==2:Rectangle{x:15px;y:48px;width:320px;height:59px;border-radius:13px;background:#ffffff12;
+ Text{x:14px;y:8px;height:20px;text:"Clipboard capture";font-weight:600;font-size:14px;color:white;}
+ Text{x:14px;y:30px;height:18px;text:"Save images and track copied files";font-size:12px;color:#cdd1d3;}
+ Rectangle{x:261px;y:17px;width:45px;height:25px;border-radius:13px;background:root.capture ? #26936c : #585e61;
+ Rectangle{x:root.capture ? 23px : 3px;y:3px;width:19px;height:19px;border-radius:10px;background:white;animate x {duration:125ms;}}}
+ TouchArea{mouse-cursor:pointer;clicked=>{root.action(10,0);}}
+ }
+ if root.panel==2:Rectangle{x:15px;y:110px;width:320px;height:32px;
+ Text{x:9px;width:91px;text:"Show or hide";color:#d5dadc;vertical-alignment:center;}
+ Rectangle{x:98px;width:164px;height:29px;border-radius:8px;background:root.recording ? #ffffff36 : key-touch.has-hover ? #ffffff22 : #ffffff10;
+ border-color:root.recording ? #91ebcd : #ffffff38;border-width:1px;
+ Text{text:root.recording ? "Press shortcut…" : root.shortcut;color:white;font-weight:600;font-size:12px;horizontal-alignment:center;vertical-alignment:center;}
+ key-touch:=TouchArea{mouse-cursor:pointer;clicked=>{root.recording=!root.recording;root.status="";}}}
+ Rectangle{x:266px;width:54px;height:29px;border-radius:7px;background:reset-touch.has-hover ? #ffffff20 : transparent;
+ Text{text:"Reset";color:white;font-size:12px;vertical-alignment:center;horizontal-alignment:center;}
+ reset-touch:=TouchArea{mouse-cursor:pointer;clicked=>{root.action(14,0);}}}
+ }
+ if root.panel==2:Button{x:16px;y:141px;width:318px;icon:@image-url("folder.svg");label:"Open local data folder";hit=>{root.action(11,0);}}
+ if root.panel==2:Rectangle{x:20px;y:182px;width:310px;height:1px;background:#ffffff26;}
+ if root.panel==2:Button{x:18px;y:189px;width:140px;icon:@image-url("settings.svg");label:"About";hit=>{root.panel=3;}}
+ if root.panel==2:Button{x:165px;y:189px;width:166px;icon:@image-url("close.svg");label:"Quit DropDock";hit=>{root.action(12,0);}}
+ if root.panel==3:AboutSlint{x:18px;y:44px;width:314px;height:132px;}
+ if root.panel==3:Button{x:78px;y:186px;width:194px;icon:@image-url("left.svg");label:"Settings";hit=>{root.panel=2;}}
+ }
+ if root.status!="":Rectangle{x:35px;y:291px;width:544px;height:34px;background:#303536;border-radius:12px;
+ Text{text:root.status;color:white;horizontal-alignment:center;overflow:elide;}
+ TouchArea{clicked=>{root.status="";}}}
+}
