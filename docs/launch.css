@@ -110,3 +110,18 @@ strong:after{font-size:13px}
 }
 @media(max-width:350px){nav{gap:8px}.git{gap:5px;padding-inline:6px}.brand{font-size:17px}}
 @media(max-width:350px){header{padding-inline:12px}}
+.watch{display:flex;align-items:center;gap:8px;color:var(--mint)}
+.watch::before{content:"";border-block:6px solid transparent;border-left:10px solid}
+.watch:hover{color:white}
+#film{max-width:1024px;padding-block:clamp(36px,6vh,72px)}
+.film-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.film-heading h2{margin:0}
+.film-heading span{color:var(--mint);font-size:14px}
+video{display:block;width:100%;max-width:128svh;aspect-ratio:16/9;margin:auto;background:#03070b;border:var(--edge);border-radius:clamp(14px,2vw,30px);box-shadow:0 12px 60px #54f8d012}
+@media(max-width:600px){
+ .git span,nav a[href="#features"]{display:none}
+ .git{padding:8px}
+ .film-heading{flex-wrap:wrap;gap:12px}
+}
+@media(max-width:390px){nav a[href="#faq"]{display:none}}
+
