@@ -2,6 +2,12 @@
   <img src="docs/dropdock.svg" width="100%" alt="DropDock for Windows. Press Ctrl + Shift + Space and drag a recent file into another app." />
 </p>
 
+
+
+https://github.com/user-attachments/assets/e842917e-b5cc-44f8-ad27-752bbca0ca97
+
+
+
 <p align="center">
   <a href="https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.1/DropDock-0.5.1-x64.msi"><img src="https://img.shields.io/badge/Install_for_Windows-x64-85ead1?style=for-the-badge&amp;labelColor=203330" alt="Install for Windows x64"/></a>
   <a href="https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.1/DropDock-0.5.1-x64.zip"><img src="https://img.shields.io/badge/Portable-ZIP-e0e9eb?style=for-the-badge&amp;labelColor=253137" alt="Portable ZIP"/></a>
