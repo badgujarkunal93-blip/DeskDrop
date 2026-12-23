@@ -248,6 +248,34 @@ fn recycle_row(ui: &Dock, h: HWND, row: &Entry, origin: f32, tx: &Sender<Event>)
     tx.send(Event::Remove(p.clone()))?;
     Ok(())
 }
+thread_local! {
+    static PENDING_DRAG: RefCell<Option<(HWND, Entry)>> = const { RefCell::new(None) };
+}
+
+fn install_drag_handoff(ui: &Dock) -> Result<()> {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
+    let weak = ui.as_weak();
+    ui.window()
+        .set_rendering_notifier(move |state, _| {
+            // Shell drag blocks Slint. Let the frame without the floating card
+            // reach the screen before handing control to the Windows event loop.
+            if let slint::RenderingState::AfterRendering = state
+                && let Some((h, row)) = PENDING_DRAG.with(|p| p.take())
+            {
+                let weak = weak.clone();
+                slint::Timer::single_shot(Duration::ZERO, move || {
+                    if let Some(ui) = weak.upgrade()
+                        && unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } < 0
+                        && let Err(e) = drop_target::start(h, row)
+                    {
+                        ui.set_status(e.to_string().into());
+                    }
+                });
+            }
+        })
+        .map_err(|e| anyhow::anyhow!("Drag handoff unavailable: {e:?}"))
+}
+
 fn action(ui: &Dock, tx: &Sender<Event>, home: &Path, op: i32, i: i32) -> Result<()> {
     let h = handle(ui)?;
     match op {
@@ -276,16 +304,8 @@ fn action(ui: &Dock, tx: &Sender<Event>, home: &Path, op: i32, i: i32) -> Result
             let p = &row.path;
             match op {
                 1 => {
-                    slint::Timer::single_shot(Duration::ZERO, {
-                        let weak = ui.as_weak();
-                        move || {
-                            if let Err(e) = drop_target::start(h, row)
-                                && let Some(ui) = weak.upgrade()
-                            {
-                                ui.set_status(e.to_string().into());
-                            }
-                        }
-                    });
+                    PENDING_DRAG.with(|p| p.replace(Some((h, row))));
+                    ui.window().request_redraw();
                 }
                 3 => native::drag(h, p, true)?,
                 2 => {
@@ -455,6 +475,13 @@ fn setup(ui: Dock, tx: Sender<Event>, rx: mpsc::Receiver<Event>) -> Result<()> {
                 );
             } else {
                 db.add(&sample, 3)?;
+                if std::env::args().any(|a| a == "--drag-out") {
+                    let weak = ui.as_weak();
+                    ui.on_action(move |op, i| {
+                        assert_eq!((op, i), (1, 0));
+                        action(&weak.upgrade().unwrap(), &tx, &home, op, i).unwrap();
+                    });
+                }
                 if std::env::args().any(|a| a == "--hover") {
                     let weak = ui.as_weak();
                     slint::Timer::single_shot(Duration::from_millis(400), move || {
@@ -480,6 +507,18 @@ fn setup(ui: Dock, tx: Sender<Event>, rx: mpsc::Receiver<Event>) -> Result<()> {
                         }
                         assert_eq!(ui.get_dragging(), 0);
                         assert!(ui.get_trash_hover());
+                        if std::env::args().any(|a| a == "--drag-out") {
+                            ui.window().dispatch_event(PointerMoved {
+                                position: Pos::new(210., 220.),
+                            });
+                            assert_eq!(ui.get_dragging(), -1);
+                            assert!(!ui.get_trash_hover());
+                            assert!(PENDING_DRAG.with(|p| p.borrow().is_some()));
+                            slint::Timer::single_shot(Duration::from_millis(300), || {
+                                assert!(PENDING_DRAG.with(|p| p.borrow().is_none()));
+                                eprintln!("Drag handoff passed");
+                            });
+                        }
                     });
                 }
                 if std::env::args().any(|a| a == "--controls") {
@@ -651,6 +690,7 @@ fn report(e: anyhow::Error) {
 }
 fn run() -> Result<()> {
     let ui = Dock::new()?;
+    install_drag_handoff(&ui)?;
     let (tx, rx) = mpsc::channel();
     ui.show()?;
     let weak = ui.as_weak();

@@ -103,7 +103,7 @@ export component Dock inherits Window{
  if self.pressed && self.dragged && !self.external && self.revision==root.generation{
  root.drag-x=self.dx;root.drag-y=self.dy;root.dragging=i;
  root.trash-hover=self.over-bin;
- if self.dy<0px || self.dy>122px || self.dx<0px || self.dx>728px {self.external=true;root.dragging=-1;root.action(1,i);}
+ if self.dy<0px || self.dy>122px || self.dx<0px || self.dx>728px {self.external=true;root.dragging=-1;root.trash-hover=false;root.action(1,i);}
  }}
  clicked=>{if !self.dragged && self.revision==root.generation{root.dismiss();root.action(2,i);}}
  }}
