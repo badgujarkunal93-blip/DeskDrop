@@ -27,6 +27,16 @@ Assert-SetupRow "SELECT * FROM ``Control`` WHERE ``Dialog_``='ExitDialog' AND ``
 Assert-SetupRow "SELECT * FROM ``ControlEvent`` WHERE ``Dialog_``='ExitDialog' AND ``Control_``='Finish' AND ``Argument``='LaunchDock'"
 Assert-SetupRow "SELECT * FROM ``Property`` WHERE ``Property``='ARPPRODUCTICON' AND ``Value``='DropDock.ico'"
 Assert-SetupRow "SELECT * FROM ``Icon`` WHERE ``Name``='DropDock.ico'"
+# Search both Rust diagnostic strings and UTF-16 Windows resources.
+$bytes = [IO.File]::ReadAllBytes((Resolve-Path "$out/zip/dropdock.exe").Path)
+foreach ($encoding in [Text.Encoding]::UTF8, [Text.Encoding]::Unicode) {
+    $strings = $encoding.GetString($bytes)
+    foreach ($path in $HOME, $PWD.Path) {
+        if ($strings.Contains($path, [StringComparison]::OrdinalIgnoreCase)) {
+            throw 'A local build path remains in the release executable'
+        }
+    }
+}
 Add-Type -AssemblyName System.Drawing.Common
 $icon = [System.Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path "$out/zip/dropdock.exe").Path)
 if ($null -eq $icon) { throw 'Missing app icon' }

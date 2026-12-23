@@ -1,7 +1,17 @@
 # Run from the checkout root in PowerShell 7 on x64 Windows.
 $ErrorActionPreference = 'Stop'
-cargo build --locked --release
-if ($LASTEXITCODE) { throw 'Release build failed' }
+# Keep local Windows profile and checkout paths out of Rust diagnostics.
+# Cargo's encoded form preserves spaces in Windows usernames.
+$previous = $env:CARGO_ENCODED_RUSTFLAGS
+$flags = if ($previous) { $previous.Split([char]31) } elseif ($env:RUSTFLAGS) { $env:RUSTFLAGS -split '\s+' } else { @() }
+$maps = @("--remap-path-prefix=$HOME=/builder", "--remap-path-prefix=$PWD=/dropdock")
+$env:CARGO_ENCODED_RUSTFLAGS = (@($flags) + $maps) -join [char]31
+try {
+    cargo build --locked --release
+    if ($LASTEXITCODE) { throw 'Release build failed' }
+} finally {
+    $env:CARGO_ENCODED_RUSTFLAGS = $previous
+}
 & "$PSScriptRoot/notices.ps1"
 $version = (cargo metadata --locked --format-version 1 --no-deps | ConvertFrom-Json).packages[0].version
 $archive = "target/wix.zip"

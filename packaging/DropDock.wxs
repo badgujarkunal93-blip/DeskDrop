@@ -20,7 +20,7 @@
     <WixVariable Id="WixUIDialogBmp" Value="packaging\dialog.bmp" />
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="LocalAppDataFolder">
-        
+
           <Directory Id="INSTALLDIR" Name="DropDockApp">
             <Component Id="Application" Guid="D99B93FA-E70C-459C-B1B5-B7880D66D71D">
               <File Id="DockExe" Source="target\release\dropdock.exe" />
