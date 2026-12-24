@@ -70,7 +70,6 @@ export component Dock inherits Window{
  x:24px + i*92px;y:lit ? 9px : 14px;width:85px;height:94px;border-radius:15px;
  property <bool> lit:root.selected==i || area.has-hover;
  opacity:root.dragging==i ? 0.33 : 1;
- animate opacity {duration:110ms;}
  animate y {duration:130ms;easing:ease-out;}
  border-width:1px;border-color:lit ? #ffffffad : #ffffff2b;
  background:lit ? @linear-gradient(150deg,#ffffff44,#ffffff17 54%,#ffffff32) : @linear-gradient(155deg,#ffffff12,#00000029);

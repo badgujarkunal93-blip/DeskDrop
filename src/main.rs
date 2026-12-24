@@ -253,7 +253,9 @@ thread_local! {
 }
 
 fn install_drag_handoff(ui: &Dock) -> Result<()> {
-    use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        GetAsyncKeyState, GetCapture, ReleaseCapture, VK_LBUTTON,
+    };
     let weak = ui.as_weak();
     ui.window()
         .set_rendering_notifier(move |state, _| {
@@ -264,12 +266,26 @@ fn install_drag_handoff(ui: &Dock) -> Result<()> {
             {
                 let weak = weak.clone();
                 slint::Timer::single_shot(Duration::ZERO, move || {
-                    if let Some(ui) = weak.upgrade()
-                        && unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } < 0
+                    let Some(ui) = weak.upgrade() else { return };
+                    // OLE consumes the real button-up. End Slint's pointer grab
+                    // outside the cards so the next press targets a fresh card.
+                    ui.window()
+                        .dispatch_event(slint::platform::WindowEvent::PointerReleased {
+                            position: slint::LogicalPosition::new(-1., -1.),
+                            button: slint::platform::PointerEventButton::Left,
+                        });
+                    unsafe {
+                        if GetCapture() == h {
+                            let _ = ReleaseCapture();
+                        }
+                    }
+                    if unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } < 0
                         && let Err(e) = drop_target::start(h, row)
                     {
                         ui.set_status(e.to_string().into());
                     }
+                    ui.set_trash_hover(false);
+                    ui.window().request_redraw();
                 });
             }
         })
@@ -476,9 +492,10 @@ fn setup(ui: Dock, tx: Sender<Event>, rx: mpsc::Receiver<Event>) -> Result<()> {
             } else {
                 db.add(&sample, 3)?;
                 if std::env::args().any(|a| a == "--drag-out") {
+                    db.add(&std::env::current_dir()?.join("README.md"), 3)?;
                     let weak = ui.as_weak();
                     ui.on_action(move |op, i| {
-                        assert_eq!((op, i), (1, 0));
+                        assert_eq!(op, 1);
                         action(&weak.upgrade().unwrap(), &tx, &home, op, i).unwrap();
                     });
                 }
@@ -513,10 +530,27 @@ fn setup(ui: Dock, tx: Sender<Event>, rx: mpsc::Receiver<Event>) -> Result<()> {
                             });
                             assert_eq!(ui.get_dragging(), -1);
                             assert!(!ui.get_trash_hover());
-                            assert!(PENDING_DRAG.with(|p| p.borrow().is_some()));
-                            slint::Timer::single_shot(Duration::from_millis(300), || {
+                            let pending_path = || {
+                                PENDING_DRAG.with(|p| p.borrow().as_ref().unwrap().1.path.clone())
+                            };
+                            let first = pending_path();
+                            slint::Timer::single_shot(Duration::from_millis(200), move || {
                                 assert!(PENDING_DRAG.with(|p| p.borrow().is_none()));
-                                eprintln!("Drag handoff passed");
+                                // No real pointer-up reaches the dock during a shell drag.
+                                ui.window().dispatch_event(PointerPressed {
+                                    position: Pos::new(160., 306.),
+                                    button,
+                                });
+                                ui.window().dispatch_event(PointerMoved {
+                                    position: Pos::new(160., 220.),
+                                });
+                                assert_eq!(ui.get_dragging(), -1);
+                                assert_ne!(pending_path(), first);
+                                assert_eq!(
+                                    pending_path(),
+                                    STORE.with(|s| s.borrow().shown[1].path.clone())
+                                );
+                                eprintln!("Consecutive drag handoff passed");
                             });
                         }
                     });

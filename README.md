@@ -9,8 +9,8 @@ https://github.com/user-attachments/assets/e842917e-b5cc-44f8-ad27-752bbca0ca97
 
 
 <p align="center">
-  <a href="https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.1/DropDock-0.5.1-x64.msi"><img src="https://img.shields.io/badge/Install_for_Windows-x64-85ead1?style=for-the-badge&amp;labelColor=203330" alt="Install for Windows x64"/></a>
-  <a href="https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.1/DropDock-0.5.1-x64.zip"><img src="https://img.shields.io/badge/Portable-ZIP-e0e9eb?style=for-the-badge&amp;labelColor=253137" alt="Portable ZIP"/></a>
+  <a href="https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.2/DropDock-0.5.2-x64.msi"><img src="https://img.shields.io/badge/Install_for_Windows-x64-85ead1?style=for-the-badge&amp;labelColor=203330" alt="Install for Windows x64"/></a>
+  <a href="https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.2/DropDock-0.5.2-x64.zip"><img src="https://img.shields.io/badge/Portable-ZIP-e0e9eb?style=for-the-badge&amp;labelColor=253137" alt="Portable ZIP"/></a>
 </p>
 
 <p align="center">
@@ -28,11 +28,11 @@ DropDock brings your latest **screenshots, images, PDFs and Excel workbooks** to
 
 ### Get started
 
-1. Install the [Windows x64 MSI](https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.1/DropDock-0.5.1-x64.msi), or extract the [portable ZIP](https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.1/DropDock-0.5.1-x64.zip) and run `dropdock.exe`.
+1. Install the [Windows x64 MSI](https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.2/DropDock-0.5.2-x64.msi), or extract the [portable ZIP](https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.2/DropDock-0.5.2-x64.zip) and run `dropdock.exe`.
 2. Launch DropDock. Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> to toggle the dock while it's running.
 3. Open **Settings → Show or hide** to record another shortcut. Use Ctrl or Alt with a letter, digit, Space or F1–F11. Add Shift if you like. Escape cancels and Reset restores the default.
 
-Windows 10 or 11 x64 with an OpenGL driver is required. Windows 11 supports live backdrop blur on compatible systems. The dock uses a tinted surface when blur is unavailable. The current builds are unsigned. Compare the SHA-256 hash of your download with the [published checksums](https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.1/DropDock-0.5.1-x64.sha256).
+Windows 10 or 11 x64 with an OpenGL driver is required. Windows 11 supports live backdrop blur on compatible systems. The dock uses a tinted surface when blur is unavailable. The current builds are unsigned. Compare the SHA-256 hash of your download with the [published checksums](https://github.com/badgujarkunal93-blip/DeskDrop/releases/download/v0.5.2/DropDock-0.5.2-x64.sha256).
 
 ### A few gestures go a long way
 

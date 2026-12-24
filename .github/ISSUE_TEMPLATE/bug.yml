@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: DropDock version and installation type
-      placeholder: 0.5.1 MSI or portable ZIP
+      placeholder: 0.5.2 MSI or portable ZIP
     validations:
       required: true
   - type: input

@@ -1,6 +1,6 @@
 [package]
 name = "dropdock"
-version = "0.5.1"
+version = "0.5.2"
 repository = "https://github.com/badgujarkunal93-blip/DeskDrop"
 edition = "2024"
 license = "MIT"
